@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HgStudios80/finance-track/schema.json",
+  "title": "Finance-Track: file di backup",
+  "description": "Formato del file prodotto da 'Esporta tutto (JSON)' e accettato da 'Importa JSON'. Importi in euro, date nel formato AAAA-MM-GG.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "app": { "const": "Finance-Track" },
+    "version": { "const": 1, "description": "Versione del formato." },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "items": {
+      "description": "Movimenti: spese ed entrate.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/movement" }
+    },
+    "recurring": {
+      "description": "Movimenti che si ripetono ogni mese.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/recurring" }
+    },
+    "investments": {
+      "description": "Piani di investimento con lo storico dei valori.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/investment" }
+    },
+    "account": {
+      "description": "Saldo del conto nel tempo.",
+      "type": "object",
+      "required": ["snaps"],
+      "properties": {
+        "snaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date", "value"],
+            "properties": {
+              "date": { "$ref": "#/$defs/date" },
+              "value": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "month": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+    "type": { "enum": ["in", "out"], "description": "in = entrata, out = spesa." },
+    "movement": {
+      "type": "object",
+      "required": ["id", "type", "amount", "desc", "cat", "date"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/type" },
+        "amount": { "type": "number", "exclusiveMinimum": 0, "description": "Sempre positivo: il segno lo dà 'type'." },
+        "desc": { "type": "string" },
+        "cat": { "type": "string", "minLength": 1, "examples": ["Spesa alimentare", "Stipendio", "Investimenti"] },
+        "date": { "$ref": "#/$defs/date" },
+        "ts": { "type": "number", "description": "Momento dell'inserimento (ms dal 1970), usato per l'ordine nella stessa data." },
+        "rec": { "type": "string", "description": "Id del ricorrente che ha generato il movimento, se c'è." }
+      }
+    },
+    "recurring": {
+      "type": "object",
+      "required": ["id", "type", "amount", "desc", "cat", "day"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "$ref": "#/$defs/type" },
+        "amount": { "type": "number", "exclusiveMinimum": 0 },
+        "desc": { "type": "string" },
+        "cat": { "type": "string", "minLength": 1 },
+        "day": { "type": "integer", "minimum": 1, "maximum": 31, "description": "Giorno del mese; nei mesi più corti diventa l'ultimo giorno." },
+        "last": { "oneOf": [{ "$ref": "#/$defs/month" }, { "type": "null" }], "description": "Ultimo mese già inserito." }
+      }
+    },
+    "investment": {
+      "type": "object",
+      "required": ["id", "name", "snaps"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "examples": ["PAC", "Fondo pensione", "ETF / Azioni", "Conto deposito", "Altro"] },
+        "monthly": { "type": "number", "minimum": 0, "default": 0, "description": "Versamento mensile." },
+        "fromAccount": { "type": "boolean", "default": true, "description": "true se il versamento esce dal conto (false se trattenuto in busta paga)." },
+        "snaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date", "value"],
+            "properties": {
+              "date": { "$ref": "#/$defs/date" },
+              "value": { "type": "number" },
+              "pnl": { "type": ["number", "null"], "description": "Rendimento % alla data; il versato si ricava come value / (1 + pnl/100)." }
+            }
+          }
+        },
+        "est": { "type": "boolean", "description": "true se la composizione è una stima (es. dal benchmark del fondo): aggiornando il valore del piano le voci si riscalano in proporzione." },
+        "holdings": {
+          "description": "Composizione attuale del piano. Se presente, valore e rendimento del piano si calcolano da qui.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "value": { "type": "number", "minimum": 0 },
+              "pnl": { "type": ["number", "null"] },
+              "cls": { "type": "string", "examples": ["Monetario", "Obbligazionario", "Azionario globale", "Azionario emergenti", "Azioni singole", "Altro"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}
