@@ -1,6 +1,6 @@
 # Finance-Track
 
-A personal web app to track **expenses, income, investments and net worth**, month by month. A single file (`index.html`), no build step and nothing to install. Your data stays on your own device.
+A personal web app to track **expenses, income, investments and net worth**, month by month. A single file (`index.html`, plus the fonts), no build step and nothing to install. Your data stays on your own device. There is also an [Android app](#android-app).
 
 [🇮🇹 Italiano](README.md) · 🇬🇧 English · 📖 [User guide](GUIDE.md) · [Guida all'uso](GUIDA.md) · 📄 [Licence: MIT](LICENSE)
 
@@ -39,6 +39,25 @@ A personal web app to track **expenses, income, investments and net worth**, mon
 - **Export everything (JSON)**: one file with entries, recurring entries, investments and account balances, in the format described by [`schema.json`](schema.json).
 - **Import JSON**: reload a backup into any copy of the app, inside or outside Claude. The file is validated before import; records with the same `id` are replaced, the others added; account balances are merged by date.
 - Entries and investments as **CSV** (`;` separator, decimal comma), to open directly in Excel or Google Sheets.
+
+## Android app
+
+Besides the web version there is an **Android app** with the same code inside a [Capacitor](https://capacitorjs.com) shell. It works offline and **has no permissions at all**, not even Internet: your data stays on the phone and only leaves it when you tap Export.
+
+- **Download:** the repository's *Releases* section, tag `latest` → `Finance-Track.apk` (with its SHA-256 checksum next to it). Allow installs from that source when Android asks. Requires Android 8 or later.
+- **Export:** the export buttons open Android's share sheet (Drive, email, Files…). The temporary copy is deleted when the app restarts.
+- **Changing phone:** automatic backup to Google Drive is disabled for this data; use *Esporta tutto (JSON)* and then *Importa JSON* on the new phone (or direct phone-to-phone transfer).
+- **Build it yourself:** GitHub Actions builds the APK on every change, tests it on an emulator and publishes it. Locally you need Node 24, JDK 21 and the Android SDK: `npm ci && npm run sync`, then `./gradlew assembleDebug` in `android/`.
+- **Signing:** to update the app without uninstalling it (and losing your data) the APK must always be signed with the same key: set the repository secrets `ANDROID_KEYSTORE_B64` (a base64 `.p12` file) and `ANDROID_KEYSTORE_PASSWORD`. Without them CI uses the debug key.
+
+## Privacy and security
+
+- No account, server, ads, usage analytics or third-party libraries; fonts are bundled in the repository (no Google Fonts).
+- A *Content Security Policy* blocks every connection or resource from external domains.
+- Android app: no permissions (checked automatically in CI), cloud backup disabled, WebView debugging disabled, exported files removed from the cache.
+- Imported files: 20 MB limit, format validation and only the expected fields kept. CSV files are protected against *CSV injection*.
+- *Privacy e dati* at the bottom of the app: privacy policy ([`privacypolicy.html`](privacypolicy.html)) and **Delete all data**.
+- GDPR, Data Act, Cyber Resilience Act and Google Play policy assessment (in Italian) in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md). To report a vulnerability: [`SECURITY.md`](SECURITY.md).
 
 ## Categories
 
@@ -98,7 +117,7 @@ Step-by-step instructions are in the [User guide](GUIDE.md).
 
 ## Technology
 
-Plain HTML, CSS and JavaScript in a single file. Inter and Inter Tight fonts from Google Fonts. Automatic light and dark theme.
+Plain HTML, CSS and JavaScript in a single file. Inter and Inter Tight fonts bundled in `fonts/` (SIL OFL licence, [`fonts/OFL.txt`](fonts/OFL.txt)). Android app built with Capacitor. Automatic light and dark theme.
 
 ## Licence
 

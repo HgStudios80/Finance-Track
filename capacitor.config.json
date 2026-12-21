@@ -1,0 +1,6 @@
+{
+  "appId": "app.financetrack",
+  "appName": "Finance-Track",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false, "captureInput": false }
+}
