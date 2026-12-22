@@ -1,6 +1,6 @@
 # Finance-Track
 
-App web personale per tenere traccia di **spese, entrate, investimenti e patrimonio**, mese per mese. Un solo file (`index.html`), niente build e niente dipendenze da installare. I dati restano sul tuo dispositivo.
+App web personale per tenere traccia di **spese, entrate, investimenti e patrimonio**, mese per mese. Un solo file (`index.html`, più i font), niente build e niente dipendenze da installare. I dati restano sul tuo dispositivo. C'è anche un'[app Android](#app-android).
 
 🇮🇹 Italiano · [🇬🇧 English](README.en.md) · 📖 [Guida all'uso](GUIDA.md) · [User guide](GUIDE.md) · 📄 [Licenza MIT](LICENSE)
 
@@ -37,6 +37,25 @@ App web personale per tenere traccia di **spese, entrate, investimenti e patrimo
 - **Esporta tutto (JSON)**: un unico file con movimenti, ricorrenti, investimenti e saldi del conto, nel formato descritto da [`schema.json`](schema.json).
 - **Importa JSON**: ricarica un backup in qualsiasi copia dell'app, dentro o fuori da Claude. Il file viene controllato prima dell'importazione; i dati con lo stesso `id` vengono sostituiti, gli altri aggiunti; i saldi del conto vengono uniti per data.
 - Movimenti e investimenti in **CSV** (separatore `;`, decimali con la virgola), da aprire direttamente in Excel o Google Fogli.
+
+## App Android
+
+Oltre alla versione web c'è un'**app Android** con lo stesso codice, dentro un guscio [Capacitor](https://capacitorjs.com). Funziona anche senza connessione e **non ha nessun permesso**, nemmeno Internet: i dati restano nel telefono e possono uscire solo quando premi Esporta.
+
+- **Scaricarla:** sezione *Releases* del repository, tag `latest` → `Finance-Track.apk` (accanto c'è il checksum SHA-256 per verificarla). Sul telefono consenti l'installazione da questa fonte quando Android lo chiede. Serve Android 8 o superiore.
+- **Esportare:** i tasti di esportazione aprono la condivisione di Android (Drive, email, File…). La copia temporanea viene cancellata al riavvio dell'app.
+- **Cambiare telefono:** il backup automatico su Google Drive è disattivato per questi dati; usa *Esporta tutto (JSON)* e poi *Importa JSON* sul nuovo telefono (oppure il trasferimento diretto tra telefoni).
+- **Compilarla da sé:** l'APK viene costruito da GitHub Actions a ogni modifica, provato su un emulatore e pubblicato. In locale servono Node 24, JDK 21 e l'Android SDK: `npm ci && npm run sync`, poi `./gradlew assembleDebug` nella cartella `android/`.
+- **Firma:** per poter aggiornare l'app senza disinstallarla (e perdere i dati) l'APK va firmato sempre con la stessa chiave: impostala nei segreti del repository `ANDROID_KEYSTORE_B64` (file `.p12` in base64) e `ANDROID_KEYSTORE_PASSWORD`. Senza, la CI usa la chiave di debug.
+
+## Privacy e sicurezza
+
+- Nessun account, server, pubblicità, statistiche d'uso o libreria di terze parti; i font sono inclusi nel repository (niente Google Fonts).
+- Una *Content Security Policy* blocca qualsiasi connessione o risorsa da domini esterni.
+- App Android: nessun permesso (controllo automatico in CI), backup su cloud disattivato, debug della WebView disattivato, file esportati cancellati dalla cache.
+- File importati: limite di 20 MB, controllo del formato e solo i campi previsti. CSV protetti dalla *CSV injection*.
+- *Privacy e dati* in fondo all'app: informativa ([`privacypolicy.html`](privacypolicy.html)) e **Elimina tutti i dati**.
+- Valutazione di GDPR, Data Act, Cyber Resilience Act e policy di Google Play in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md). Per segnalare una vulnerabilità: [`SECURITY.md`](SECURITY.md).
 
 ## Categorie
 
@@ -105,7 +124,7 @@ Nell'archivio di Claude gli stessi documenti stanno in:
 
 ## Usarla in modo indipendente
 
-1. Scarica `index.html` e aprilo nel browser, oppure pubblicalo con **GitHub Pages** (Settings → Pages → branch `main`).
+1. Scarica `index.html` con la cartella `fonts/` (e `privacypolicy.html`) e aprilo nel browser, oppure pubblicalo con **GitHub Pages** (Settings → Pages → branch `main`).
 2. Se hai già dei dati in Claude: dall'app in Claude premi **Esporta tutto (JSON)**, poi nella copia indipendente premi **Importa JSON**.
 3. Ricordati che in questa modalità i dati restano in quel browser: fai un backup JSON ogni tanto.
 
@@ -113,11 +132,11 @@ Nell'archivio di Claude gli stessi documenti stanno in:
 
 Apri l'app in Chrome, tocca i tre puntini → **Aggiungi a schermata Home**. Sui telefoni Xiaomi, se l'icona non compare, attiva *Impostazioni → App → Chrome → Altre autorizzazioni → Scorciatoie schermata Home*.
 
-Istruzioni passo per passo nella [Guida all'uso](GUIDA.md).
+In alternativa installa l'[app Android](#app-android). Istruzioni passo per passo nella [Guida all'uso](GUIDA.md).
 
 ## Tecnologie
 
-HTML, CSS e JavaScript puri, in un unico file. Font Inter e Inter Tight da Google Fonts. Tema chiaro e scuro automatico.
+HTML, CSS e JavaScript puri, in un unico file. Font Inter e Inter Tight inclusi nella cartella `fonts/` (licenza SIL OFL, [`fonts/OFL.txt`](fonts/OFL.txt)). App Android con Capacitor. Tema chiaro e scuro automatico.
 
 ## Licenza
 

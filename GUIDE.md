@@ -15,11 +15,19 @@ Finance-Track is a single-file web app (`index.html`) to track expenses, income,
 
 ### Option B: any other static host
 
-Any service that serves static files works (Cloudflare Pages, Netlify, your own server). Just publish `index.html`.
+Any service that serves static files works (Cloudflare Pages, Netlify, your own server). Publish `index.html`, `privacypolicy.html`, the `fonts/` folder and the icons.
 
 ### Option C: open the file
 
 You can open `index.html` directly in a desktop browser. On a phone a stable web address (options A or B) is better: with a local file the browser may forget your data and the Home-screen icon often does not work.
+
+### Option D: Android app
+
+1. Open the repository's **Releases** section and download `Finance-Track.apk` from the `latest` release.
+2. Open the file on your phone. If Android asks, allow installing apps from that source (on Xiaomi: *Settings → Privacy → Special permissions → Install unknown apps*).
+3. The app works offline and asks for no permissions. To check the file is the published one, compare its SHA-256 with the `.sha256` file next to the APK.
+
+If you already used the web version, export the JSON from the browser and import it into the app (browser data and app data are separate).
 
 ## 2. Home-screen icon
 
@@ -60,13 +68,17 @@ Tick **Ripeti ogni mese** (repeat every month) for rent, subscriptions, salary o
 
 ## 6. Backup and moving to another device
 
-Data is stored in that device's browser (`localStorage`). If you clear the browser data or change phone it is lost. So:
+Data is stored in that device's browser (`localStorage`) or in the Android app. If you clear the browser data, uninstall the app or change phone it is lost: the Android app deliberately disables automatic backup to Google Drive so your finances are not sent to a cloud. So:
 
 1. Press **Esporta tutto (JSON)** (export everything) and keep the file somewhere safe, for example your cloud storage.
 2. To restore or move your data, open the app on the new device and press **Importa JSON**. The file is validated before import; records with the same `id` are replaced, the others are added.
 3. Entries and investments can also be exported as **CSV** (`;` separator, decimal comma) for Excel or Google Sheets.
 
-Make a backup now and then, for example at the end of each month.
+Make a backup now and then, for example at the end of each month. In the Android app the export buttons open the share sheet: choose where to save the file (Drive, email, Files…).
+
+### Deleting all data
+
+At the bottom of the app, under **Privacy e dati**, the **Elimina tutti i dati** button deletes all entries, recurring items, investments and balances (it asks twice). The privacy policy is there too.
 
 ## 7. Customising
 
@@ -76,9 +88,9 @@ Make a backup now and then, for example at the end of each month.
 
 ## 8. FAQ
 
-**Who can see my data?** Nobody: it stays in your browser. The repository contains code only.
+**Who can see my data?** Nobody: it stays in your browser or in the app. The Android app does not even have permission to use the Internet. The repository contains code only.
 
-**Does it work offline?** It is not designed for offline use: you need a connection to open the page. Your data, however, lives in the browser, not on the internet.
+**Does it work offline?** The Android app always does. The web version needs a connection to open the page; your data, however, lives in the browser, not on the internet.
 
 **Can I use it on two phones?** Each device has its own data. To align them, export the JSON from one and import it into the other.
 

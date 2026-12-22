@@ -2,7 +2,10 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Sicurezza: nessuna risorsa o connessione verso domini esterni, niente plugin, niente form verso altri siti -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spese del mese</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -10,9 +13,13 @@
 <meta name="theme-color" content="#0b5d4b">
 <meta name="apple-mobile-web-app-title" content="Spese">
 <meta name="claude:search" content="Un tracker personale di spese ed entrate: scrivi importo e descrizione in un solo campo, la categoria viene suggerita in automatico, e i movimenti ricorrenti si inseriscono da soli ogni mese. Mostra entrate, uscite e saldo del mese, la ripartizione per categoria, uno storico di 12 mesi, la ricerca nei movimenti, una sezione investimenti con valore, versato e rendimento dei piani di accumulo, il patrimonio complessivo con il conto, e l'esportazione in CSV. Simile a un'app di budget o di finanze personali.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Font inclusi nel repo (licenza OFL, fonts/OFL.txt): nessuna richiesta a Google Fonts, che riceverebbe l'indirizzo IP */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-tight-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282d);--ink:light-dark(#0b0d0e,#eef1f3);--mut:light-dark(#4a535b,#9aa4ad);--line:light-dark(#b9c1c8,#363d44);--red:#e8251a;--in:light-dark(#1f8a4c,#3fbf72);--card:light-dark(#ffffff,#1c2024)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -22,7 +29,7 @@ h3{font-family:"Inter Tight",sans-serif;font-size:19px;margin:0 0 10px}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .btn{height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 .lead{color:var(--mut);margin:0 0 18px;max-width:70ch}
@@ -41,7 +48,7 @@ button,input,select{font:inherit;color:inherit}
 
 <style>
 header{background:var(--panel);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:calc(18px + env(safe-area-inset-top)) 18px}
 h1{font-size:clamp(26px,4vw,34px)}
 .mnav{display:flex;align-items:center;gap:6px}
 .mnav button{width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-size:20px}
@@ -284,9 +291,12 @@ details.add summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;
 
 <style>
 .exp{background:var(--panel);padding-block:24px 40px}
+.priv{padding-block:24px calc(40px + env(safe-area-inset-bottom))}
+.priv a{color:var(--ink)}
+.btn.danger{background:none;color:var(--red);border:1px solid var(--red)}
 .exp .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #xnote{font-size:14px;color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;font-size:15px;z-index:5}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;font-size:15px;z-index:5}
 #toast button{background:none;border:0;color:var(--red);font-weight:700;cursor:pointer;min-height:36px}
 </style>
 <section class="exp"><div class="wrap">
@@ -294,6 +304,12 @@ details.add summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;
   <p class="lead" style="margin-bottom:12px">Il JSON contiene tutti i tuoi dati e si può reimportare qui o in un'altra copia dell'app. I CSV si aprono in Excel o Google Fogli.</p>
   <div class="r"><button class="btn" id="xj">Esporta tutto (JSON)</button><button class="btn ghost" id="ij">Importa JSON</button><input type="file" id="ifile" accept="application/json,.json" hidden><button class="btn ghost" id="xm">Movimenti (CSV)</button><button class="btn ghost" id="xi">Investimenti (CSV)</button></div>
   <p id="xnote" style="margin:12px 0 0"></p>
+</div></section>
+<section class="priv"><div class="wrap">
+  <h3>Privacy e dati</h3>
+  <p class="lead" id="privtxt" style="margin-bottom:12px">Tutti i dati restano su questo dispositivo: niente account, server, pubblicità o statistiche d'uso, e nessuna connessione a siti esterni. Sono solo i numeri che inserisci tu: l'app non è collegata alla banca e non dà consigli di investimento.</p>
+  <div class="r" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a href="privacypolicy.html" id="pplink" target="_blank" rel="noopener noreferrer">Informativa privacy</a><button class="btn danger" id="wipe">Elimina tutti i dati</button></div>
+  <p class="note" style="margin:12px 0 0;color:var(--mut);font-size:14px">Finance-Track <span id="ver"></span></p>
 </div></section>
 <div id="toast" role="status"><span id="tmsg"></span><button id="undo">Annulla</button></div>
 
@@ -644,10 +660,30 @@ $("pf").addEventListener("submit",ev=>{
 
 // ---------- esporta ----------
 const n2=v=>v==null?"":String(Math.round(v*100)/100).replace(".",",");
-const csvCell=v=>{const s=String(v??"");return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csvCell=v=>{let s=String(v??"");
+  // CSV injection: un testo che inizia con = + - @ verrebbe eseguito come formula da Excel o Fogli. Gli importi (es. -12,50) restano numeri.
+  if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+(,\d+)?$/.test(s))s="'"+s;
+  return /[;"\n\r']/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const csv=rows=>"﻿"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n");
+// app Android (Capacitor): la WebView non scarica file, quindi si scrive nella cache dell'app e si apre la condivisione
+const nat=()=>{const c=window.Capacitor;return c&&typeof c.nativePromise==="function"&&(!c.isNativePlatform||c.isNativePlatform())?c:null};
+const EXPORT_RE=/^(movimenti|investimenti|finance-track)-[\w-]+\.(csv|json)$/;
+async function cleanExports(){ // i file esportati non restano nel telefono dopo la condivisione
+  const c=nat();if(!c)return;
+  try{const r=await c.nativePromise("Filesystem","readdir",{path:"",directory:"CACHE"});
+    for(const f of r.files||[]){const n=typeof f==="string"?f:f.name;if(EXPORT_RE.test(n||""))await c.nativePromise("Filesystem","deleteFile",{path:n,directory:"CACHE"}).catch(()=>{})}}catch{}
+}
 async function saveFile(filename,data,mime){
   $("xnote").textContent="";
+  const cap=nat();
+  if(cap){
+    try{
+      const w=await cap.nativePromise("Filesystem","writeFile",{path:filename,data,directory:"CACHE",encoding:"utf8"});
+      await cap.nativePromise("Share","share",{title:filename,files:[w.uri],dialogTitle:filename});
+      $("xnote").textContent="File pronto: "+filename;
+    }catch(e){if(!/cancel/i.test(String(e&&(e.message||e))))$("xnote").textContent="Impossibile esportare il file: "+(e&&e.message||e)}
+    return;
+  }
   if(typeof claude==="undefined"){ // pagina aperta fuori da Claude: download normale
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:(mime||"text/csv")+";charset=utf-8"}));a.download=filename;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("xnote").textContent="File pronto: "+filename;return;
@@ -686,10 +722,23 @@ function validate(o){
   chk(o.account===undefined||(o.account&&Array.isArray(o.account.snaps)&&o.account.snaps.every(s=>s&&isDate(s.date)&&isNum(s.value))),"Il saldo del conto non è valido.");
   return err;
 }
+const MAXF=20*1024*1024; // limite ai file importati (20 MB)
+const MAXS=200; // lunghezza massima dei testi importati
+const str=v=>String(v).slice(0,MAXS),opt=v=>v==null?null:v;
+// tiene solo i campi che l'app usa: un file modificato non può aggiungere dati estranei
+const pick={
+  item:e=>({id:str(e.id),type:e.type,amount:e.amount,desc:str(e.desc),cat:str(e.cat),date:e.date,ts:isNum(e.ts)?e.ts:Date.now(),...(e.rec!=null?{rec:str(e.rec)}:{})}),
+  rec:r=>({id:str(r.id),type:r.type,amount:r.amount,desc:str(r.desc),cat:str(r.cat),day:r.day,last:opt(r.last)}),
+  plan:p=>({id:str(p.id),name:str(p.name),kind:str(p.kind),monthly:p.monthly??0,fromAccount:p.fromAccount??true,
+    snaps:p.snaps.map(s=>({date:s.date,value:s.value,pnl:opt(s.pnl)})).sort((a,b)=>a.date.localeCompare(b.date)),
+    ...(p.holdings?{holdings:p.holdings.map(h=>({name:str(h.name),value:h.value,pnl:opt(h.pnl),cls:str(h.cls??"")}))}:{}),
+    ...(p.est?{est:true}:{})})
+};
 let pendingImport=null;
 $("ij").onclick=()=>$("ifile").click();
 $("ifile").addEventListener("change",async()=>{
   const f=$("ifile").files[0];$("ifile").value="";if(!f)return;
+  if(f.size>MAXF){$("xnote").textContent="File troppo grande (massimo 20 MB).";return}
   let o;try{o=JSON.parse(await f.text())}catch{$("xnote").textContent="Il file non è un JSON leggibile.";return}
   const err=validate(o);
   if(err.length){$("xnote").textContent="File non importato: "+err.join(" ");pendingImport=null;return}
@@ -701,9 +750,9 @@ $("xnote").addEventListener("click",async ev=>{
   if(ev.target.id==="ino"){pendingImport=null;$("xnote").textContent="";return}
   if(ev.target.id!=="iok"||!pendingImport)return;
   const o=pendingImport;pendingImport=null;$("xnote").textContent="Importazione in corso…";
-  for(const e of o.items||[]){const d={...e,ts:isNum(e.ts)?e.ts:Date.now()};items.set(d.id,d);await write("items",d)}
-  for(const r of o.recurring||[]){const d={...r,last:r.last??null};recs.set(d.id,d);await write("recs",d)}
-  for(const p of o.investments||[]){const d={...p,monthly:p.monthly??0,fromAccount:p.fromAccount??true,snaps:p.snaps.map(s=>({date:s.date,value:s.value,pnl:s.pnl??null})).sort((a,b)=>a.date.localeCompare(b.date))};plans.set(d.id,d);await write("plans",d)}
+  for(const e of o.items||[]){const d=pick.item(e);items.set(d.id,d);await write("items",d)}
+  for(const r of o.recurring||[]){const d=pick.rec(r);recs.set(d.id,d);await write("recs",d)}
+  for(const p of o.investments||[]){const d=pick.plan(p);plans.set(d.id,d);await write("plans",d)}
   if(o.account&&o.account.snaps.length){const by=new Map(acct.snaps.map(s=>[s.date,s]));for(const s of o.account.snaps)by.set(s.date,{date:s.date,value:s.value});acct={id:"main",snaps:[...by.values()].sort((a,b)=>a.date.localeCompare(b.date))};await write("acct",acct)}
   genRecurring();render();$("xnote").textContent="Importazione completata.";
 });
@@ -760,9 +809,28 @@ function putAcct(a){acct=a;render();write("acct",a)}
 let tt;function showToast(m,noUndo){$("tmsg").textContent=m;$("undo").hidden=!!noUndo;$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>{$("toast").style.display="none";lastDel=null},5000)}
 $("undo").onclick=()=>{if(lastDel)put(lastDel);lastDel=null;$("toast").style.display="none"};
 
+// ---------- privacy e dati ----------
+const APP_VERSION="1.0.0";$("ver").textContent=APP_VERSION;
+$("pplink").addEventListener("click",ev=>{if(nat()){ev.preventDefault();location.href="privacypolicy.html"}}); // app Android: si apre dentro l'app
+const KEYS=["spese-v1","rec-v1","inv-v1","acct-v1"];
+$("wipe").onclick=async()=>{ // diritto alla cancellazione: elimina tutto ciò che l'app ha salvato
+  if(!confirm("Eliminare TUTTI i dati dell'app (movimenti, ricorrenti, investimenti e saldi del conto)? Non si può annullare: esporta prima un backup se ti serve."))return;
+  if(!confirm("Confermi l'eliminazione definitiva?"))return;
+  for(const id of[...items.keys()])await drop("items",id);
+  for(const id of[...recs.keys()])await drop("recs",id);
+  for(const id of[...plans.keys()])await drop("plans",id);
+  await drop("acct","main");
+  try{for(const k of KEYS)localStorage.removeItem(k);sessionStorage.clear()}catch{}
+  try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch{}
+  await cleanExports();
+  alert("Dati eliminati.");location.reload();
+};
+
 setType("out");render();
+cleanExports();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch{}
 try{if(matchMedia("(max-width:820px)").matches)$("q").focus({preventScroll:true})}catch{}
-const LOCAL_MSG="Dati salvati solo in questo browser. Usa Esporta JSON per un backup.";
+const LOCAL_MSG=nat()?"Dati salvati solo su questo telefono. Usa Esporta tutto (JSON) per un backup.":"Dati salvati solo in questo browser. Usa Esporta JSON per un backup.";
 const timer=setTimeout(()=>connect(localStore(),"Archivio online non raggiungibile: "+LOCAL_MSG),10000);
 (async()=>{
   try{
@@ -771,6 +839,7 @@ const timer=setTimeout(()=>connect(localStore(),"Archivio online non raggiungibi
     if(!db||!user)throw 0;
     const uid=await user.id();clearTimeout(timer);
     connect(claudeStore(db,uid),"Salvati nel tuo archivio privato · visibili da qualsiasi dispositivo");
+    $("privtxt").textContent="In questa copia dentro Claude i dati sono salvati nel tuo archivio privato di Claude, legato al tuo account, così li vedi da qualsiasi dispositivo. Niente pubblicità o statistiche d'uso. Sono solo i numeri che inserisci tu: l'app non è collegata alla banca e non dà consigli di investimento.";
   }catch{clearTimeout(timer);connect(localStore(),LOCAL_MSG)}
 })();
 }

@@ -15,11 +15,19 @@ Finance-Track è un'app web in un solo file (`index.html`) per tenere traccia di
 
 ### Opzione B: un altro hosting statico
 
-Va bene qualsiasi servizio che pubblica file statici (Cloudflare Pages, Netlify, un tuo server). Basta pubblicare `index.html`.
+Va bene qualsiasi servizio che pubblica file statici (Cloudflare Pages, Netlify, un tuo server). Pubblica `index.html`, `privacypolicy.html`, la cartella `fonts/` e le icone.
 
 ### Opzione C: aprire il file
 
 Puoi aprire `index.html` direttamente nel browser del computer. Sul telefono è meglio un indirizzo web stabile (opzioni A o B): con un file locale il browser può dimenticare i dati e l'icona sulla Home spesso non funziona.
+
+### Opzione D: app Android
+
+1. Apri la sezione **Releases** del repository e scarica `Finance-Track.apk` dalla versione `latest`.
+2. Apri il file sul telefono. Se Android lo chiede, consenti l'installazione di app da questa fonte (sui Xiaomi: *Impostazioni → Privacy → Autorizzazioni speciali → Installa app sconosciute*).
+3. L'app funziona senza connessione e non chiede permessi. Per controllare che il file sia quello pubblicato, confronta il suo SHA-256 con il file `.sha256` accanto all'APK.
+
+Se usavi già la versione web, esporta il JSON dal browser e importalo nell'app (i dati del browser e quelli dell'app sono separati).
 
 ## 2. Icona sulla schermata Home
 
@@ -58,13 +66,17 @@ Spunta **Ripeti ogni mese** per affitto, abbonamenti, stipendio o versamenti in 
 
 ## 6. Backup e passaggio ad altri dispositivi
 
-I dati sono salvati nel browser di quel dispositivo (`localStorage`). Se cancelli i dati del browser o cambi telefono, vanno persi. Per questo:
+I dati sono salvati nel browser di quel dispositivo (`localStorage`), oppure nell'app Android. Se cancelli i dati del browser, disinstalli l'app o cambi telefono, vanno persi: nell'app Android il backup automatico su Google Drive è disattivato apposta, per non mandare i tuoi conti su un cloud. Per questo:
 
 1. Premi **Esporta tutto (JSON)** e salva il file in un posto sicuro (per esempio il tuo cloud).
 2. Per ripristinare o spostare i dati, apri l'app sul nuovo dispositivo e premi **Importa JSON**. Il file viene controllato prima di importarlo; i dati con lo stesso `id` vengono sostituiti, gli altri aggiunti.
 3. Movimenti e investimenti si esportano anche in **CSV** (separatore `;`, decimali con la virgola) per Excel o Fogli Google.
 
-Fai un backup ogni tanto, per esempio a fine mese.
+Fai un backup ogni tanto, per esempio a fine mese. Nell'app Android i tasti di esportazione aprono la condivisione: scegli dove salvare il file (Drive, email, File…).
+
+### Eliminare tutti i dati
+
+In fondo all'app, in **Privacy e dati**, il tasto **Elimina tutti i dati** cancella movimenti, ricorrenti, investimenti e saldi (chiede conferma due volte). Lì trovi anche l'informativa privacy.
 
 ## 7. Personalizzare
 
@@ -74,9 +86,9 @@ Fai un backup ogni tanto, per esempio a fine mese.
 
 ## 8. Domande frequenti
 
-**Chi vede i miei dati?** Nessuno: restano nel tuo browser. Il repository contiene solo il codice.
+**Chi vede i miei dati?** Nessuno: restano nel tuo browser o nell'app. L'app Android non ha nemmeno il permesso di usare Internet. Il repository contiene solo il codice.
 
-**Funziona offline?** Non è pensata per l'uso offline: serve una connessione per aprire la pagina. I dati però sono nel browser, non su internet.
+**Funziona offline?** L'app Android sì, sempre. La versione web serve una connessione per aprire la pagina; i dati però sono nel browser, non su internet.
 
 **Posso usarla in due telefoni?** Ogni dispositivo ha i suoi dati. Per allinearli esporta il JSON da uno e importalo nell'altro.
 

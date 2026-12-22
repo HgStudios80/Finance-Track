@@ -1,0 +1,26 @@
+# Aggiornamenti automatici delle dipendenze.
+# Gli aggiornamenti sono raggruppati: al massimo una PR per gruppo a ogni controllo.
+# Gli avvisi di sicurezza (Dependabot security updates) arrivano comunque subito, a parte.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      # Capacitor e i suoi plugin vanno aggiornati sempre insieme
+      capacitor:
+        patterns: ["@capacitor/*"]
+      altre-dipendenze:
+        patterns: ["*"]
+  - package-ecosystem: gradle
+    directory: /android
+    schedule: { interval: monthly }
+    groups:
+      android-build:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      github-actions:
+        patterns: ["*"]
