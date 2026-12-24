@@ -292,7 +292,7 @@ details.add summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;
 <style>
 .exp{background:var(--panel);padding-block:24px 40px}
 .priv{padding-block:24px calc(40px + env(safe-area-inset-bottom))}
-.priv a{color:var(--ink)}
+.priv a{color:var(--ink);padding:10px 0}
 .btn.danger{background:none;color:var(--red);border:1px solid var(--red)}
 .exp .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #xnote{font-size:14px;color:var(--mut)}
@@ -308,7 +308,7 @@ details.add summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;
 <section class="priv"><div class="wrap">
   <h3>Privacy e dati</h3>
   <p class="lead" id="privtxt" style="margin-bottom:12px">Tutti i dati restano su questo dispositivo: niente account, server, pubblicità o statistiche d'uso, e nessuna connessione a siti esterni. Sono solo i numeri che inserisci tu: l'app non è collegata alla banca e non dà consigli di investimento.</p>
-  <div class="r" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a href="privacypolicy.html" id="pplink" target="_blank" rel="noopener noreferrer">Informativa privacy</a><button class="btn danger" id="wipe">Elimina tutti i dati</button></div>
+  <div class="r" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a href="privacypolicy.html" class="doc" target="_blank" rel="noopener noreferrer">Informativa privacy</a><a href="terms.html" class="doc" target="_blank" rel="noopener noreferrer">Termini d'uso</a><a href="licenses.html" class="doc" target="_blank" rel="noopener noreferrer">Licenze open source</a><button class="btn danger" id="wipe">Elimina tutti i dati</button></div>
   <p class="note" style="margin:12px 0 0;color:var(--mut);font-size:14px">Finance-Track <span id="ver"></span></p>
 </div></section>
 <div id="toast" role="status"><span id="tmsg"></span><button id="undo">Annulla</button></div>
@@ -472,7 +472,7 @@ function renderRecs(){
 }
 $("recs").onclick=ev=>{const b=ev.target.closest("[data-rid]");if(b)removeRec(b.dataset.rid)};
 function genRecurring(){
-  if(generating||!gotItems||!gotRecs)return;generating=true;
+  if(generating||!gotItems||!gotRecs||isBroken())return;generating=true;
   const now=today(),cur=now.slice(0,7),dd=+now.slice(8);
   for(const r of recs.values()){
     let m=r.last?shift(r.last,1):cur,last=r.last,made=false;
@@ -749,12 +749,14 @@ $("ifile").addEventListener("change",async()=>{
 $("xnote").addEventListener("click",async ev=>{
   if(ev.target.id==="ino"){pendingImport=null;$("xnote").textContent="";return}
   if(ev.target.id!=="iok"||!pendingImport)return;
-  const o=pendingImport;pendingImport=null;$("xnote").textContent="Importazione in corso…";
-  for(const e of o.items||[]){const d=pick.item(e);items.set(d.id,d);await write("items",d)}
-  for(const r of o.recurring||[]){const d=pick.rec(r);recs.set(d.id,d);await write("recs",d)}
-  for(const p of o.investments||[]){const d=pick.plan(p);plans.set(d.id,d);await write("plans",d)}
-  if(o.account&&o.account.snaps.length){const by=new Map(acct.snaps.map(s=>[s.date,s]));for(const s of o.account.snaps)by.set(s.date,{date:s.date,value:s.value});acct={id:"main",snaps:[...by.values()].sort((a,b)=>a.date.localeCompare(b.date))};await write("acct",acct)}
-  genRecurring();render();$("xnote").textContent="Importazione completata.";
+  const o=pendingImport;pendingImport=null;$("xnote").textContent="Importazione in corso…";let ok=true;
+  if(isBroken())store.broken.clear(); // si riparte dal backup scelto
+  for(const e of o.items||[]){const d=pick.item(e);items.set(d.id,d);ok=await write("items",d)&&ok}
+  for(const r of o.recurring||[]){const d=pick.rec(r);recs.set(d.id,d);ok=await write("recs",d)&&ok}
+  for(const p of o.investments||[]){const d=pick.plan(p);plans.set(d.id,d);ok=await write("plans",d)&&ok}
+  if(o.account&&o.account.snaps.length){const by=new Map(acct.snaps.map(s=>[s.date,s]));for(const s of o.account.snaps)by.set(s.date,{date:s.date,value:s.value});acct={id:"main",snaps:[...by.values()].sort((a,b)=>a.date.localeCompare(b.date))};ok=await write("acct",acct)&&ok}
+  genRecurring();render();if(ok&&store)$("status").textContent=store.broken?LOCAL_MSG:$("status").textContent;
+  $("xnote").textContent=ok?"Importazione completata.":"Importazione non completata: alcuni dati non sono stati salvati.";
 });
 
 // ---------- archivio: adattatori intercambiabili ----------
@@ -763,11 +765,18 @@ $("xnote").addEventListener("click",async ev=>{
 const KINDS=["items","recs","plans","acct"];
 
 function localStore(){
-  const KEY={items:"spese-v1",recs:"rec-v1",plans:"inv-v1",acct:"acct-v1"},mem={};
-  const load=k=>{let v=null;try{v=JSON.parse(localStorage.getItem(KEY[k]))}catch{}
-    if(k==="acct")return v&&Array.isArray(v.snaps)?[{...v,id:"main"}]:[];return Array.isArray(v)?v:[]};
-  const save=k=>{try{const a=[...mem[k].values()];localStorage.setItem(KEY[k],JSON.stringify(k==="acct"?(a[0]||{id:"main",snaps:[]}):a))}catch{}};
+  const KEY={items:"spese-v1",recs:"rec-v1",plans:"inv-v1",acct:"acct-v1"},mem={},broken=new Set();
+  const load=k=>{let raw=null;try{raw=localStorage.getItem(KEY[k])}catch{}
+    if(raw===null)return[];
+    try{const v=JSON.parse(raw);
+      if(k==="acct"){if(!v||!Array.isArray(v.snaps))throw 0;return[{...v,id:"main"}]}
+      if(!Array.isArray(v)||!v.every(d=>d&&typeof d.id==="string"))throw 0;return v;
+    }catch{broken.add(k);return[]}};
+  const save=k=>{
+    if(broken.has(k))throw new Error(BROKEN_MSG); // non sovrascrivere dati che non si riescono a leggere
+    const a=[...mem[k].values()];localStorage.setItem(KEY[k],JSON.stringify(k==="acct"?(a[0]||{id:"main",snaps:[]}):a))};
   return{
+    broken,
     subscribe(k,cb){mem[k]=new Map(load(k).map(d=>[d.id,d]));cb([...mem[k].values()],true)},
     async put(k,d){mem[k].set(d.id,d);save(k)},
     async del(k,id){mem[k].delete(id);save(k)}
@@ -784,7 +793,13 @@ function claudeStore(db,uid){
   };
 }
 
-let store=null;const queue=[];
+const BROKEN_MSG="Alcuni dati salvati non sono leggibili e non verranno sovrascritti. Importa un backup JSON per ripartire.";
+let store=null,saveErr=false;const queue=[];
+const isBroken=()=>!!(store&&store.broken&&store.broken.size);
+function saveFailed(e){ // un solo avviso, finché un salvataggio non riesce di nuovo
+  const m=e&&e.message===BROKEN_MSG?BROKEN_MSG:"Modifica non salvata: errore nel salvataggio. Esporta un backup JSON e riprova.";
+  $("status").textContent=m;if(!saveErr){saveErr=true;alert(m)}
+}
 const onDocs={
   items(docs,fresh){items=new Map(docs.map(d=>[d.id,d]));if(fresh){gotItems=true;genRecurring()}render()},
   recs(docs,fresh){recs=new Map(docs.map(d=>[d.id,d]));if(fresh){gotRecs=true;genRecurring()}renderRecs()},
@@ -794,10 +809,11 @@ const onDocs={
 function connect(s,msg){
   if(store)return;store=s;$("status").textContent=msg;
   for(const k of KINDS)s.subscribe(k,onDocs[k],()=>{$("status").textContent="Errore di caricamento. Ricarica la pagina."});
+  if(isBroken()){saveErr=true;$("status").textContent=BROKEN_MSG;alert(BROKEN_MSG)}
   for(const [op,k,x] of queue.splice(0))op==="put"?write(k,x):drop(k,x);
 }
-async function write(k,d){if(!store){queue.push(["put",k,d]);return}try{await store.put(k,d)}catch{$("status").textContent="Errore nel salvataggio, riprova."}}
-async function drop(k,id){if(!store){queue.push(["del",k,id]);return}try{await store.del(k,id)}catch{}}
+async function write(k,d){if(!store){queue.push(["put",k,d]);return true}try{await store.put(k,d);if(saveErr&&!isBroken()){saveErr=false;if(store.broken)$("status").textContent=LOCAL_MSG}return true}catch(e){saveFailed(e);return false}}
+async function drop(k,id){if(!store){queue.push(["del",k,id]);return}try{await store.del(k,id)}catch(e){saveFailed(e)}}
 
 function put(e,quiet){items.set(e.id,e);if(!quiet)render();write("items",e)}
 function remove(id){const e=items.get(id);if(!e)return;items.delete(id);render();lastDel=e;showToast(isIn(e)?"Entrata eliminata":"Spesa eliminata");drop("items",id)}
@@ -810,12 +826,13 @@ let tt;function showToast(m,noUndo){$("tmsg").textContent=m;$("undo").hidden=!!n
 $("undo").onclick=()=>{if(lastDel)put(lastDel);lastDel=null;$("toast").style.display="none"};
 
 // ---------- privacy e dati ----------
-const APP_VERSION="1.0.0";$("ver").textContent=APP_VERSION;
-$("pplink").addEventListener("click",ev=>{if(nat()){ev.preventDefault();location.href="privacypolicy.html"}}); // app Android: si apre dentro l'app
+const APP_VERSION="1.1.0";$("ver").textContent=APP_VERSION;
+for(const a of document.querySelectorAll("a.doc"))a.addEventListener("click",ev=>{if(nat()){ev.preventDefault();location.href=a.getAttribute("href")}}); // app Android: si apre dentro l'app
 const KEYS=["spese-v1","rec-v1","inv-v1","acct-v1"];
 $("wipe").onclick=async()=>{ // diritto alla cancellazione: elimina tutto ciò che l'app ha salvato
   if(!confirm("Eliminare TUTTI i dati dell'app (movimenti, ricorrenti, investimenti e saldi del conto)? Non si può annullare: esporta prima un backup se ti serve."))return;
   if(!confirm("Confermi l'eliminazione definitiva?"))return;
+  if(isBroken())store.broken.clear();
   for(const id of[...items.keys()])await drop("items",id);
   for(const id of[...recs.keys()])await drop("recs",id);
   for(const id of[...plans.keys()])await drop("plans",id);

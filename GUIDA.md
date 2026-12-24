@@ -15,7 +15,7 @@ Finance-Track è un'app web in un solo file (`index.html`) per tenere traccia di
 
 ### Opzione B: un altro hosting statico
 
-Va bene qualsiasi servizio che pubblica file statici (Cloudflare Pages, Netlify, un tuo server). Pubblica `index.html`, `privacypolicy.html`, la cartella `fonts/` e le icone.
+Va bene qualsiasi servizio che pubblica file statici (Cloudflare Pages, Netlify, un tuo server). Pubblica `index.html`, `privacypolicy.html`, `terms.html`, `licenses.html`, la cartella `fonts/` e le icone.
 
 ### Opzione C: aprire il file
 
@@ -76,7 +76,7 @@ Fai un backup ogni tanto, per esempio a fine mese. Nell'app Android i tasti di e
 
 ### Eliminare tutti i dati
 
-In fondo all'app, in **Privacy e dati**, il tasto **Elimina tutti i dati** cancella movimenti, ricorrenti, investimenti e saldi (chiede conferma due volte). Lì trovi anche l'informativa privacy.
+In fondo all'app, in **Privacy e dati**, il tasto **Elimina tutti i dati** cancella movimenti, ricorrenti, investimenti e saldi (chiede conferma due volte). Lì trovi anche l'informativa privacy, i termini d'uso e le licenze open source.
 
 ## 7. Personalizzare
 

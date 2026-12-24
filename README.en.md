@@ -56,8 +56,8 @@ Besides the web version there is an **Android app** with the same code inside a 
 - A *Content Security Policy* blocks every connection or resource from external domains.
 - Android app: no permissions (checked automatically in CI), cloud backup disabled, WebView debugging disabled, exported files removed from the cache.
 - Imported files: 20 MB limit, format validation and only the expected fields kept. CSV files are protected against *CSV injection*.
-- *Privacy e dati* at the bottom of the app: privacy policy ([`privacypolicy.html`](privacypolicy.html)) and **Delete all data**.
-- GDPR, Data Act, Cyber Resilience Act and Google Play policy assessment (in Italian) in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md). To report a vulnerability: [`SECURITY.md`](SECURITY.md).
+- *Privacy e dati* at the bottom of the app: [privacy policy](privacypolicy.html#en), [terms of use](terms.html#en), [open source licences](licenses.html) and **Delete all data**.
+- GDPR, Data Act, Cyber Resilience Act and Google Play policy assessment (in Italian) in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md); [data breach procedure](docs/DATA-BREACH.md). To report a vulnerability: [`SECURITY.md`](SECURITY.md).
 
 ## Categories
 
@@ -121,4 +121,4 @@ Plain HTML, CSS and JavaScript in a single file. Inter and Inter Tight fonts bun
 
 ## Licence
 
-[MIT licence](LICENSE): you may copy, modify, publish and use the code for any purpose, including commercial, without asking permission, as long as you keep the copyright notice and the licence text in copies. The software is provided "as is", without warranty.
+[MIT licence](LICENSE): you may copy, modify, publish and use the code for any purpose, including commercial, without asking permission, as long as you keep the copyright notice and the licence text in copies. The software is provided "as is", without warranty. [Third-party licences](licenses.html).
