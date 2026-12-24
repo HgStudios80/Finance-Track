@@ -15,7 +15,7 @@ Finance-Track is a single-file web app (`index.html`) to track expenses, income,
 
 ### Option B: any other static host
 
-Any service that serves static files works (Cloudflare Pages, Netlify, your own server). Publish `index.html`, `privacypolicy.html`, the `fonts/` folder and the icons.
+Any service that serves static files works (Cloudflare Pages, Netlify, your own server). Publish `index.html`, `privacypolicy.html`, `terms.html`, `licenses.html`, the `fonts/` folder and the icons.
 
 ### Option C: open the file
 
@@ -78,7 +78,7 @@ Make a backup now and then, for example at the end of each month. In the Android
 
 ### Deleting all data
 
-At the bottom of the app, under **Privacy e dati**, the **Elimina tutti i dati** button deletes all entries, recurring items, investments and balances (it asks twice). The privacy policy is there too.
+At the bottom of the app, under **Privacy e dati**, the **Elimina tutti i dati** button deletes all entries, recurring items, investments and balances (it asks twice). The privacy policy, terms of use and open source licences are there too.
 
 ## 7. Customising
 

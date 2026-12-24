@@ -54,8 +54,8 @@ Oltre alla versione web c'è un'**app Android** con lo stesso codice, dentro un 
 - Una *Content Security Policy* blocca qualsiasi connessione o risorsa da domini esterni.
 - App Android: nessun permesso (controllo automatico in CI), backup su cloud disattivato, debug della WebView disattivato, file esportati cancellati dalla cache.
 - File importati: limite di 20 MB, controllo del formato e solo i campi previsti. CSV protetti dalla *CSV injection*.
-- *Privacy e dati* in fondo all'app: informativa ([`privacypolicy.html`](privacypolicy.html)) e **Elimina tutti i dati**.
-- Valutazione di GDPR, Data Act, Cyber Resilience Act e policy di Google Play in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md). Per segnalare una vulnerabilità: [`SECURITY.md`](SECURITY.md).
+- *Privacy e dati* in fondo all'app: [informativa privacy](privacypolicy.html), [termini d'uso](terms.html), [licenze open source](licenses.html) e **Elimina tutti i dati**.
+- Valutazione di GDPR, Data Act, Cyber Resilience Act e policy di Google Play in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md); [procedura data breach](docs/DATA-BREACH.md). Per segnalare una vulnerabilità: [`SECURITY.md`](SECURITY.md).
 
 ## Categorie
 
@@ -124,7 +124,7 @@ Nell'archivio di Claude gli stessi documenti stanno in:
 
 ## Usarla in modo indipendente
 
-1. Scarica `index.html` con la cartella `fonts/` (e `privacypolicy.html`) e aprilo nel browser, oppure pubblicalo con **GitHub Pages** (Settings → Pages → branch `main`).
+1. Scarica `index.html` con la cartella `fonts/` (e `privacypolicy.html`, `terms.html`, `licenses.html`) e aprilo nel browser, oppure pubblicalo con **GitHub Pages** (Settings → Pages → branch `main`).
 2. Se hai già dei dati in Claude: dall'app in Claude premi **Esporta tutto (JSON)**, poi nella copia indipendente premi **Importa JSON**.
 3. Ricordati che in questa modalità i dati restano in quel browser: fai un backup JSON ogni tanto.
 
@@ -140,4 +140,4 @@ HTML, CSS e JavaScript puri, in un unico file. Font Inter e Inter Tight inclusi 
 
 ## Licenza
 
-[Licenza MIT](LICENSE): puoi copiare, modificare, pubblicare e usare il codice per qualsiasi scopo, anche commerciale, senza chiedere permesso, a patto di mantenere la nota di copyright e il testo della licenza nelle copie. Il software è fornito "così com'è", senza garanzie.
+[Licenza MIT](LICENSE): puoi copiare, modificare, pubblicare e usare il codice per qualsiasi scopo, anche commerciale, senza chiedere permesso, a patto di mantenere la nota di copyright e il testo della licenza nelle copie. Il software è fornito "così com'è", senza garanzie. [Licenze dei componenti di terzi](licenses.html).
