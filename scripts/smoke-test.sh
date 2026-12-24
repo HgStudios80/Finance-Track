@@ -5,6 +5,9 @@
 set -u
 APK="${1:-out/Finance-Track.apk}"
 PKG=app.financetrack
+# Gli avvisi di sistema dell'emulatore (es. "Pixel Launcher isn't responding") coprirebbero l'app.
+# Se si blocca Finance-Track la prova fallisce comunque, perché il testo atteso non compare.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$APK" || exit 1
 echo "--- permessi concessi all'app"
 adb shell dumpsys package "$PKG" | grep -i "permission" || true
